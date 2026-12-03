@@ -1,21 +1,21 @@
 
-                                           
-                                                               
-                                                                         
-                                                                
-                                                                       
-                                                             
-  
-                                                                                  
-                                                                                
-                                                                          
-  
-                                                               
-                                                                                
-                                       
-  
-                                                              
- 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public class QueueManager implements QueueADT {
 
     

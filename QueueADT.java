@@ -1,11 +1,11 @@
 
-                         
-                                                               
-                                                                                         
-                                                                                     
-                                                                             
-                                                                                         
- 
+
+
+
+
+
+
+
 public interface QueueADT {
 
     int         getSize();

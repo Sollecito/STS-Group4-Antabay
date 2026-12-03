@@ -2,11 +2,11 @@ import javax.swing.*;
 import java.awt.*;
 
 
-                                                          
-                                                               
-                                                                              
-                                                                               
- 
+
+
+
+
+
 public class SchedulePage extends Page {
 
     private JPanel rows;     

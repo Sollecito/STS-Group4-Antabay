@@ -2,10 +2,10 @@ import javax.swing.*;
 import java.awt.*;
 
 
-                                                              
-                                                               
-                                                                            
- 
+
+
+
+
 public class AnnouncementsPage extends Page {
 
     private JPanel     rows;           

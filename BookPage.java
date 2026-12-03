@@ -2,11 +2,11 @@ import javax.swing.*;
 import java.awt.*;
 
 
-                                           
-                                                               
-                                                                                     
-                                                                                    
- 
+
+
+
+
+
 public class BookPage extends Page {
 
     
@@ -39,9 +39,9 @@ public class BookPage extends Page {
 
         RoundedButton bookButton = Ui.primaryButton("Get Queue Number");
 
-        addRow(card, "Full name", nameField);
-        addRow(card, "Phone number (09XXXXXXXXX)", phoneField);
-        addRow(card, "Service", serviceBox);
+        Ui.addRow(card, "Full name", nameField);
+        Ui.addRow(card, "Phone number (09XXXXXXXXX)", phoneField);
+        Ui.addRow(card, "Service", serviceBox);
         slotsLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
         card.add(slotsLabel);
         card.add(Box.createVerticalStrut(16));
@@ -66,18 +66,6 @@ public class BookPage extends Page {
             }
         });
         return card;
-    }
-
-    
-    private void addRow(JPanel card, String caption, JComponent input) {
-        JLabel label = Ui.label(caption, 13, true, Palette.MUTED);
-        label.setAlignmentX(Component.LEFT_ALIGNMENT);
-        input.setAlignmentX(Component.LEFT_ALIGNMENT);
-        input.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));   
-        card.add(label);
-        card.add(Box.createVerticalStrut(4));
-        card.add(input);
-        card.add(Box.createVerticalStrut(14));
     }
 
     
