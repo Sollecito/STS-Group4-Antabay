@@ -7,13 +7,13 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 
 
-                                        
-                                                               
-                                                                                    
-                                                                                
-                                                                                  
-                                                           
- 
+
+
+
+
+
+
+
 public class RoundedButton extends JButton {
 
     

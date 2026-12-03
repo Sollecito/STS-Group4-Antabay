@@ -2,13 +2,13 @@ import javax.swing.*;
 import java.awt.*;
 
 
-                                                                                               
-                                                               
-                                                                                       
-                              
-                                                                                      
-                                                                         
- 
+
+
+
+
+
+
+
 public class HomePage extends Page {
 
     

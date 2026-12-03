@@ -1,20 +1,19 @@
 import java.time.LocalTime;
 
 
-                                         
-                                                               
-                                                                        
-                                                                                 
-                                                                                   
-                                        
-                                                                                    
-                                                                               
-                                                                     
- 
+
+
+
+
+
+
+
+
+
 public class NotificationManager {
 
     
-    private String   senderName  = "ANTABAY";
+    private SmsGateway gateway   = new SimulatedGateway();   
     private String   lastMessage = "";
     private String[] log         = new String[8];   
     private int      logCount    = 0;
@@ -32,11 +31,21 @@ public class NotificationManager {
     }
 
     
+    
     private boolean send(String phone, String message) {
+        boolean ok = gateway.send(phone, message);
         lastMessage = "To " + phone + ": " + message;
-        System.out.println("[SMS from " + senderName + "] " + lastMessage);
-        addToLog(LocalTime.now().withNano(0) + "  " + lastMessage);
-        return true;
+        addToLog(LocalTime.now().withNano(0) + "  " + (ok ? "" : "[NOT SENT] ") + lastMessage);
+        return ok;
+    }
+
+    
+    public void       setGateway(SmsGateway gateway) { this.gateway = gateway; }
+    public SmsGateway getGateway()                   { return gateway; }
+    public String     getGatewayName()               { return gateway.getName(); }
+
+    public boolean sendTest(String phone) {
+        return send(phone, "Test message from ANTABAY.");
     }
 
     

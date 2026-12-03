@@ -2,12 +2,12 @@ import javax.swing.*;
 import java.awt.*;
 
 
-                                                                    
-                                                               
-                                                                                              
-                                                                             
-                                                      
- 
+
+
+
+
+
+
 public class QueueStatusPage extends Page {
 
     

@@ -2,27 +2,27 @@ import javax.swing.*;
 import java.awt.*;
 
 
-                                                  
-                                                               
-                                             
-                                                                                      
-                                                                       
-                                                                                   
-                                                                                           
-                                                                                         
-                                                                                   
-                                                                                                
-  
-                                                                                     
-                                                                   
- 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public class AntabayGUI extends JFrame {
 
     
-    public static final int HOME = 0, BOOK = 1, STATUS = 2, SCHEDULE = 3, ANNOUNCEMENTS = 4, STAFF = 5;
+    public static final int HOME = 0, BOOK = 1, STATUS = 2, SCHEDULE = 3, ANNOUNCEMENTS = 4, STAFF = 5, SMS = 6;
 
     private static final String[] PAGE_NAMES = {
-        "Overview", "Book Appointment", "Queue Status", "Schedule", "Announcements", "Staff Panel"
+        "Overview", "Book Appointment", "Queue Status", "Schedule", "Announcements", "Staff Panel", "SMS Gateway"
     };
 
     
@@ -54,7 +54,8 @@ public class AntabayGUI extends JFrame {
             new QueueStatusPage(controller, this),
             new SchedulePage(controller, this),
             new AnnouncementsPage(controller, this),
-            new StaffPage(controller, this)
+            new StaffPage(controller, this),
+            new SmsSettingsPage(controller, this)
         };
 
         
