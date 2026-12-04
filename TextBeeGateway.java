@@ -1,71 +1,46 @@
+import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 public class TextBeeGateway implements SmsGateway {
 
-    
-    private static final String DEFAULT_ENDPOINT = "https://api.textbee.dev/api/v1/gateway/send-sms";
+    private static final String ENDPOINT = "https://api.textbee.dev/api/v1/gateway/send-sms";
 
-    private String     apiKey;
-    private String     appName;      
-    private String     endpoint;
-    private HttpClient client;
+    private final String apiKey;
+    private final HttpClient client;
+    private String lastError = "";
 
-    
-    public TextBeeGateway(String apiKey, String appName) {
-        this(apiKey, appName, DEFAULT_ENDPOINT);       
-    }
-
-    
-    public TextBeeGateway(String apiKey, String appName, String endpoint) {
-        this.apiKey   = apiKey;
-        this.appName  = appName;
-        this.endpoint = endpoint;
-        this.client   = HttpClient.newBuilder()
+    public TextBeeGateway(String apiKey) {
+        this.apiKey = apiKey;
+        this.client = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(5))
                 .build();
     }
 
     public String getName() {
-        return "TextBee (third-party, needs internet)";
+        return "TextBee (live SMS to demo contact)";
     }
 
-    
+    @Override
+    public String getRecipient(String phone) {
+        return DemoConfig.CONTACT_NUMBER;
+    }
+
     public boolean send(String phone, String message) {
-        
-        if (phone.startsWith("09")) {
-            phone = "+63" + phone.substring(1);
+        lastError = "";
+        String recipient = getRecipient(phone);
+        if (recipient.startsWith("09")) {
+            recipient = "+63" + recipient.substring(1);
         }
-
-        
-        String fullMessage = "[" + appName + "] " + message;
-
-        String jsonBody = "{\"recipients\": [\"" + phone + "\"], \"message\": \""
-                + escape(fullMessage) + "\"}";
+        String jsonBody = "{\"recipients\": [\"" + recipient + "\"], \"message\": \""
+                + escape(message) + "\"}";
 
         try {
             HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create(endpoint))
+                    .uri(URI.create(ENDPOINT))
                     .timeout(Duration.ofSeconds(10))
                     .header("Content-Type", "application/json")
                     .header("x-api-key", apiKey)
@@ -75,21 +50,58 @@ public class TextBeeGateway implements SmsGateway {
             HttpResponse<String> response =
                     client.send(request, HttpResponse.BodyHandlers.ofString());
 
-            int code = response.statusCode();                   
-            return code >= 200 && code < 300;
-
-        } catch (Exception e) {
-            
-            System.out.println("[TextBee error] " + e.getClass().getSimpleName());
+            int code = response.statusCode();
+            if (code < 200 || code >= 300) {
+                lastError = "TextBee rejected the message (HTTP " + code + ").";
+                return false;
+            }
+            return true;
+        } catch (IOException e) {
+            lastError = "Could not connect to TextBee: " + e.getClass().getSimpleName() + ".";
+            return false;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            lastError = "TextBee request was interrupted.";
+            return false;
+        } catch (IllegalArgumentException e) {
+            lastError = "Check the TextBee API key and connection settings.";
             return false;
         }
     }
 
-    
+    @Override
+    public String getLastError() {
+        return lastError;
+    }
+
     private String escape(String text) {
-        return text.replace("\\", "\\\\")
-                   .replace("\"", "\\\"")
-                   .replace("\n", "\\n")
-                   .replace("\r", "\\r");
+        StringBuilder escaped = new StringBuilder();
+        for (int i = 0; i < text.length(); i++) {
+            char character = text.charAt(i);
+            switch (character) {
+                case '\\':
+                    escaped.append("\\\\");
+                    break;
+                case '"':
+                    escaped.append("\\\"");
+                    break;
+                case '\n':
+                    escaped.append("\\n");
+                    break;
+                case '\r':
+                    escaped.append("\\r");
+                    break;
+                case '\t':
+                    escaped.append("\\t");
+                    break;
+                default:
+                    if (character < 0x20) {
+                        escaped.append(String.format("\\u%04x", (int) character));
+                    } else {
+                        escaped.append(character);
+                    }
+            }
+        }
+        return escaped.toString();
     }
 }

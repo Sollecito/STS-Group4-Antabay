@@ -1,16 +1,12 @@
 import javax.swing.*;
 import java.awt.*;
 
-
-
-
-
-
-
 public class StaffPage extends Page {
 
     
     private JPasswordField pinField;
+    private RoundedButton loginButton;
+    private RoundedButton logoutButton;
     private JLabel         loginStatus;
     private JLabel         servingLabel;
     private DefaultListModel<String> waitingModel;   
@@ -38,7 +34,9 @@ public class StaffPage extends Page {
 
         pinField = new JPasswordField(8);
         Ui.styleField(pinField);                      
-        RoundedButton loginButton = Ui.primaryButton("Login");
+        loginButton = Ui.primaryButton("Login");
+        logoutButton = Ui.secondaryButton("Logout");
+        logoutButton.setVisible(false);
         loginStatus  = Ui.label("Not logged in", 14, true, Palette.MUTED);
         servingLabel = Ui.label(" ", 16, true, Palette.GREEN);
 
@@ -46,6 +44,7 @@ public class StaffPage extends Page {
         loginRow.add(Ui.label("Staff PIN:", 14, true, Palette.BLACK));
         loginRow.add(pinField);
         loginRow.add(loginButton);
+        loginRow.add(logoutButton);
         loginRow.add(loginStatus);
 
         card.add(loginRow, BorderLayout.WEST);
@@ -56,6 +55,10 @@ public class StaffPage extends Page {
             gui.setStaffLoggedIn(ok);
             pinField.setText("");
             gui.showMessage(ok ? "Staff login successful." : "Wrong PIN.");
+        });
+        logoutButton.addActionListener(e -> {
+            gui.setStaffLoggedIn(false);
+            gui.showMessage("Staff logged out.");
         });
         return card;
     }
@@ -79,7 +82,7 @@ public class StaffPage extends Page {
     private RoundedPanel buildSmsCard() {
         RoundedPanel card = Ui.card();
         card.setLayout(new BorderLayout(0, 10));
-        card.add(Ui.label("SMS log (simulated)", 17, true, Palette.BLACK), BorderLayout.NORTH);
+        card.add(Ui.label("SMS delivery log", 17, true, Palette.BLACK), BorderLayout.NORTH);
 
         smsArea = new JTextArea();
         smsArea.setEditable(false);
@@ -122,6 +125,8 @@ public class StaffPage extends Page {
         servingLabel.setText("Now serving: " + controller.getNowServing());
         loginStatus.setText(gui.isStaffLoggedIn() ? "Logged in" : "Not logged in");
         loginStatus.setForeground(gui.isStaffLoggedIn() ? Palette.GREEN : Palette.MUTED);
+        loginButton.setVisible(!gui.isStaffLoggedIn());
+        logoutButton.setVisible(gui.isStaffLoggedIn());
 
         waitingModel.clear();
         String[] waiting = controller.getWaitingLines();

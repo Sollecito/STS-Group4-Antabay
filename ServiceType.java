@@ -1,14 +1,4 @@
 
-
-
-
-
-
-
-
-
-
-
 public class ServiceType {
 
     

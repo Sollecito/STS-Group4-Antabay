@@ -1,10 +1,10 @@
-import javax.swing.BorderFactory;
-import javax.swing.JButton;
 import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
 
 
 
@@ -21,7 +21,7 @@ public class RoundedButton extends JButton {
     private Color hover;
 
     
-    public RoundedButton(String text, Color normal, Color hover, Color textColor) {
+    public  RoundedButton(String text, Color normal, Color hover, Color textColor) {
         super(text);
         this.normal = normal;
         this.hover  = hover;

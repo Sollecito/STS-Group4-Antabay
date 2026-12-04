@@ -1,22 +1,6 @@
 import java.time.LocalTime;
 import javax.swing.SwingUtilities;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 public class AntabayController {
 
     
@@ -143,6 +127,26 @@ public class AntabayController {
         return "Queue number not found.";
     }
 
+    public boolean canCancelMyBooking() {
+        return !lastQueueNumber.isEmpty()
+                && !isBeingServed(lastQueueNumber)
+                && queue.getPatientsAheadCount(lastQueueNumber) >= 0;
+    }
+
+    public String cancelMyBooking() {
+        if (lastQueueNumber.isEmpty()) {
+            return "There is no active booking to cancel.";
+        }
+        if (isBeingServed(lastQueueNumber)) {
+            return "This booking has already been called and can no longer be cancelled.";
+        }
+        if (!queue.cancel(lastQueueNumber)) {
+            return "This booking is no longer waiting and cannot be cancelled.";
+        }
+        lastQueueNumber = "";
+        return "Your booking was cancelled.";
+    }
+
     
     
     
@@ -158,8 +162,16 @@ public class AntabayController {
         if (next == null) {
             return "The queue is empty.";
         }
-        notifyUpcoming();                                  
-        return "Now serving " + next.getQueueNumber() + " - " + next.getPatient().getName();
+        boolean sent = notifier.sendCalledSMS(next.getPatient(), next.getQueueNumber());
+        notifyUpcoming();
+        String phone = next.getPatient().getPhoneDisplay();
+        String result = "Now serving " + next.getQueueNumber() + " - "
+                + next.getPatient().getName() + " (" + phone + ")";
+        if (sent) {
+            return result + "\nSMS sent via " + notifier.getGatewayName()
+                    + " for patient " + phone + ".";
+        }
+        return result + "\nThe call went through, but its SMS could not be sent. Check the SMS log.";
     }
 
     public String skipCurrent() {
@@ -203,7 +215,9 @@ public class AntabayController {
 
     
     public String loadSample() {
+        String previousLastQueueNumber = lastQueueNumber;
         int loaded = SampleData.load(this);
+        lastQueueNumber = previousLastQueueNumber;
         if (loaded == 0) {
             return "Sample patients are already loaded.";
         }
@@ -217,49 +231,12 @@ public class AntabayController {
     }
 
     
-    public String usePhoneGateway(String url, String username, String password) {
-        if (url == null || url.trim().isEmpty()) {
-            return "Enter the address shown in the SMS gateway app (example: http://192.168.1.20:8080).";
-        }
-        notifier.setGateway(new LocalPhoneGateway(url, username, password));
-        return "Now using: " + notifier.getGatewayName() + "\nSend a test SMS to your own number first.";
-    }
-
-    
-    public String useTextBeeGateway(String apiKey, String appName) {
+    public String useTextBeeGateway(String apiKey) {
         if (apiKey == null || apiKey.trim().isEmpty()) {
             return "Enter your TextBee API key.";
         }
-        String name = (appName == null || appName.trim().isEmpty()) ? "Antabay" : appName.trim();
-        notifier.setGateway(new TextBeeGateway(apiKey.trim(), name));
-        return "Now using: " + notifier.getGatewayName() + "\nSend a test SMS to your own number first.";
-    }
-
-    
-    public String useTelegramGateway(String token, String demoChatId) {
-        if (token == null || token.trim().isEmpty()) {
-            return "Enter the bot token from @BotFather.";
-        }
-        notifier.setGateway(new TelegramGateway(token.trim(), demoChatId));
-        return "Now using: Telegram bot.\nAsk patients to send their phone number to the bot, "
-                + "then press \"Check Telegram links\".";
-    }
-
-    
-    public String checkTelegramLinks() {
-        SmsGateway current = notifier.getGateway();
-        if (!(current instanceof TelegramGateway)) {                 
-            return "Telegram is not the active mode. Choose Telegram and press \"Use this mode\" first.";
-        }
-        TelegramGateway telegram = (TelegramGateway) current;        
-        int created = telegram.refreshLinks();
-        if (created < 0) {
-            return "Could not reach Telegram. Check the bot token and the internet connection.";
-        }
-        String last = telegram.getLastChatId().isEmpty() ? ""
-                : "\nLast chat that wrote to the bot: " + telegram.getLastChatId()
-                  + " (you can use it as the Demo chat ID).";
-        return created + " new patient(s) linked. Total linked: " + telegram.getLinkedCount() + last;
+        notifier.setGateway(new TextBeeGateway(apiKey.trim()));
+        return "Now using TextBee. Demo SMS delivery is enabled.";
     }
 
     public String useSimulatedGateway() {
@@ -279,19 +256,14 @@ public class AntabayController {
         if (!Validator.isValidPhone(phone)) {
             return "Invalid number. Use 11 digits starting with 09.";
         }
-        boolean ok = notifier.sendTest("0" + phone);
+        String testPhone = "0" + phone;
+        boolean ok = notifier.sendTest(testPhone);
         if (!ok) {
-            String hint = "Could not send. Check the settings and the network/internet connection.";
-            if (notifier.getGatewayName().startsWith("Telegram")) {
-                hint = "Could not send. For Telegram, that number must first be sent to the bot by the "
-                        + "patient (then press \"Check Telegram links\"), or set a Demo chat ID.";
-            }
-            return hint;
+            return "Could not send. " + notifier.getLastError();
         }
-        if (notifier.getGatewayName().startsWith("Simulated")) {
-            return "Test SMS \"sent\" (simulated, see the SMS log on the Staff Panel).";
-        }
-        return "Test SMS was accepted by the phone. Check the receiving number.";
+        return notifier.getGatewayName().startsWith("Simulated")
+                ? "Test SMS simulated to " + testPhone + " (see the SMS log on the Staff Panel)."
+                : "Test SMS was accepted by TextBee for the configured demo recipient.";
     }
 
     

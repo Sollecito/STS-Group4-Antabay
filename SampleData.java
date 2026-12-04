@@ -1,23 +1,16 @@
 
-
-
-
-
-
-
-
 public class SampleData {
 
     public static int load(AntabayController controller) {
 
         int loaded = 0;
-        loaded += book(controller, "Anna Reyes",    "09171234567", ServiceType.GENERAL);
-        loaded += book(controller, "Bea Garcia",    "09181234567", ServiceType.VACCINATION);
-        loaded += book(controller, "Carlo Mendoza", "09951234567", ServiceType.GENERAL);
-        loaded += book(controller, "Diana Lopez",   "09201234567", ServiceType.MATERNAL);
-        loaded += book(controller, "Ethan Cruz",    "09271234567", ServiceType.GENERAL);
-        loaded += book(controller, "Faith Ramos",   "09911234567", ServiceType.VACCINATION);
-
+        loaded += book(controller, "Anna Elza",    "09171234567", ServiceType.GENERAL);
+        loaded += book(controller, "Bhea Kidlat",    "09181234567", ServiceType.VACCINATION);
+        loaded += book(controller, "Sabrina Carpenter", "09951234567", ServiceType.GENERAL);
+        loaded += book(controller, "Taylor Swift",   "09201234567", ServiceType.MATERNAL);
+        loaded += book(controller, "Ethan Winters",    "09271234567", ServiceType.GENERAL);
+        loaded += book(controller, "Dani Santos",   "09911234567", ServiceType.VACCINATION);
+        loaded += book(controller, "Allen Kalbo", "09123546751", ServiceType.GENERAL);
         
         if (loaded > 0) {
             controller.postAnnouncement("New Vaccination Schedule",

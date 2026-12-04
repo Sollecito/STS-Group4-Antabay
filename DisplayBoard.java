@@ -1,16 +1,7 @@
-import javax.swing.*;
-import javax.swing.Timer;
 import java.awt.*;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
-
-
-
-
-
-
-
-
+import javax.swing.*;
 
 
 

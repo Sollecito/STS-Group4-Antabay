@@ -19,37 +19,20 @@ public class SmsSettingsPage extends Page {
     
     private static final String[] MODES = {
         "Simulated (safe demo)",
-        "Phone on LAN (Android gateway app)",
-        "TextBee (third-party, needs internet)",
-        "Telegram bot (free, needs internet)"
+        "TextBee (live SMS to demo contact)"
     };
 
     private static final String[] HELP = {
-        "Nothing real is sent. Every alert appears in the SMS log on the Staff Panel, and in the "
-            + "console. Best choice for the presentation: it always works.",
+        "Nothing real is sent. Queue alerts appear in the SMS delivery log on the Staff Panel and in the "
+            + "console. This is the safe option for a demo or presentation.",
 
-        "1. Android phone with a SIM that has load.<br>"
-            + "2. Install the free open-source app \"SMS Gateway for Android\".<br>"
-            + "3. In the app turn on Local Server and tap Offline to start it.<br>"
-            + "4. Type the address, username and password the app shows.<br>"
-            + "5. Phone and computer must be on the SAME network (router or hotspot; a plain switch has no Wi-Fi).<br>"
-            + "6. Send a test SMS to your own number.",
-
-        "1. Follow TextBee's own setup: install their app on an Android phone with a SIM and register it.<br>"
-            + "2. Create an API key in your TextBee account and paste it here.<br>"
-            + "3. Send a test SMS to your own number.<br>"
-            + "The SMS goes through TextBee's servers, so the computer needs internet and TextBee is a "
-            + "third party (check its limits and prices).<br>"
-            + "<b>Never share or upload your API key.</b> If it was shared, create a new one.",
-
-        "1. In Telegram open @BotFather, send /newbot and copy the bot token.<br>"
-            + "2. Paste the token here and press Use this mode.<br>"
-            + "3. Each patient opens your bot and sends their phone number (09XXXXXXXXX).<br>"
-            + "4. Press Check Telegram links: Antabay learns who is who and replies \"Linked\".<br>"
-            + "5. Alerts now reach the right patient.<br>"
-            + "<b>Demo chat ID (optional):</b> alerts for numbers nobody linked go to this chat, so you can "
-            + "still see them on a real phone while presenting with sample patients.<br>"
-            + "Links are lost when the program closes. <b>Never share your bot token.</b>"
+        "1. Set up your TextBee account and Android gateway with a SIM and internet access.<br>"
+            + "2. Enter your TextBee API key.<br>"
+            + "3. Press Use this mode. When staff press Call Next, ANTABAY sends the alert automatically.<br>"
+            + "TextBee routes all messages to the configured demo contact. "
+            + "Simulation instead logs the sample or entered patient number shown in the app.<br>"
+            + "TextBee sends real SMS and may incur charges. Use only a number you control. "
+            + "<b>The API key is kept in memory only. If it was shared, revoke it and create a new one.</b>"
     };
 
     
@@ -59,12 +42,7 @@ public class SmsSettingsPage extends Page {
     private JPanel         fieldPanel;
     private JLabel         helpLabel;
 
-    private JTextField     phoneUrlField, phoneUserField;
-    private JPasswordField phonePasswordField;
     private JPasswordField textBeeKeyField;
-    private JTextField     textBeeAppField;
-    private JPasswordField telegramTokenField;
-    private JTextField     telegramChatField;
     private JTextField     testField;
 
     
@@ -97,9 +75,7 @@ public class SmsSettingsPage extends Page {
         fieldCards = new CardLayout();
         fieldPanel = Ui.clear(fieldCards);
         fieldPanel.add(buildSimulatedFields(), MODES[0]);
-        fieldPanel.add(buildPhoneFields(),     MODES[1]);
-        fieldPanel.add(buildTextBeeFields(),   MODES[2]);
-        fieldPanel.add(buildTelegramFields(),  MODES[3]);
+        fieldPanel.add(buildTextBeeFields(),   MODES[1]);
         fieldPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
         card.add(fieldPanel);
 
@@ -110,7 +86,8 @@ public class SmsSettingsPage extends Page {
         card.add(Box.createVerticalStrut(18));
 
         testField = Ui.field();
-        Ui.addRow(card, "Send a test message to this number (09XXXXXXXXX)", testField);
+        testField.setText("09171234567");
+        Ui.addRow(card, "Test recipient (TextBee always uses the fixed demo contact)", testField);
         RoundedButton testButton = Ui.secondaryButton("Send test SMS");
         testButton.setAlignmentX(Component.LEFT_ALIGNMENT);
         card.add(testButton);
@@ -147,47 +124,15 @@ public class SmsSettingsPage extends Page {
         return box;
     }
 
-    private JPanel buildPhoneFields() {
-        JPanel box = newFieldBox();
-        phoneUrlField      = Ui.field();
-        phoneUserField     = Ui.field();
-        phonePasswordField = new JPasswordField();
-        Ui.styleField(phonePasswordField);
-        Ui.addRow(box, "Phone address (example: http://192.168.1.20:8080)", phoneUrlField);
-        Ui.addRow(box, "Username (shown in the app)", phoneUserField);
-        Ui.addRow(box, "Password (shown in the app)", phonePasswordField);
-        return box;
-    }
-
     private JPanel buildTextBeeFields() {
         JPanel box = newFieldBox();
         textBeeKeyField = new JPasswordField();
         Ui.styleField(textBeeKeyField);
-        textBeeAppField = Ui.field();
-        textBeeAppField.setText("Antabay");
+        String apiKey = System.getenv("ANTABAY_TEXTBEE_API_KEY");
+        if (apiKey != null) {
+            textBeeKeyField.setText(apiKey);
+        }
         Ui.addRow(box, "TextBee API key (kept in memory only)", textBeeKeyField);
-        Ui.addRow(box, "App name (added at the start of each SMS)", textBeeAppField);
-        return box;
-    }
-
-    private JPanel buildTelegramFields() {
-        JPanel box = newFieldBox();
-        telegramTokenField = new JPasswordField();
-        Ui.styleField(telegramTokenField);
-        telegramChatField = Ui.field();
-        Ui.addRow(box, "Bot token from @BotFather (kept in memory only)", telegramTokenField);
-        Ui.addRow(box, "Demo chat ID (optional)", telegramChatField);
-
-        RoundedButton linkButton = Ui.secondaryButton("Check Telegram links");
-        linkButton.setAlignmentX(Component.LEFT_ALIGNMENT);
-        box.add(linkButton);
-        box.add(Box.createVerticalStrut(14));
-
-        linkButton.addActionListener(e -> {
-            if (gui.requireStaff()) {
-                gui.showMessage(controller.checkTelegramLinks());
-            }
-        });
         return box;
     }
 
@@ -214,19 +159,10 @@ public class SmsSettingsPage extends Page {
 
     
     private String applySelectedMode() {
-        switch (modeBox.getSelectedIndex()) {
-            case 1:
-                return controller.usePhoneGateway(phoneUrlField.getText(), phoneUserField.getText(),
-                        new String(phonePasswordField.getPassword()));
-            case 2:
-                return controller.useTextBeeGateway(new String(textBeeKeyField.getPassword()),
-                        textBeeAppField.getText());
-            case 3:
-                return controller.useTelegramGateway(new String(telegramTokenField.getPassword()),
-                        telegramChatField.getText());
-            default:
-                return controller.useSimulatedGateway();
+        if (modeBox.getSelectedIndex() == 1) {
+            return controller.useTextBeeGateway(new String(textBeeKeyField.getPassword()));
         }
+        return controller.useSimulatedGateway();
     }
 
     

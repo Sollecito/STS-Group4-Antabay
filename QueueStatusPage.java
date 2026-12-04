@@ -1,12 +1,5 @@
-import javax.swing.*;
 import java.awt.*;
-
-
-
-
-
-
-
+import javax.swing.*;  
 
 public class QueueStatusPage extends Page {
 
@@ -14,6 +7,7 @@ public class QueueStatusPage extends Page {
     private JLabel      numberLabel;
     private JLabel      messageLabel;
     private JTextField  trackField;
+    private RoundedButton cancelButton;
     private String      trackedNumber = "";     
     private String      lastSeenBooked = "";    
 
@@ -44,18 +38,33 @@ public class QueueStatusPage extends Page {
         trackField = Ui.field();
         trackField.setColumns(10);
         RoundedButton trackButton = Ui.primaryButton("Track");
+        cancelButton = Ui.secondaryButton("Cancel my booking");
         JPanel right = Ui.clear(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         right.add(Ui.label("Track another number:", 13, false, Palette.MUTED));
         right.add(trackField);
         right.add(trackButton);
 
+        JPanel actions = Ui.clear(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        actions.add(cancelButton);
+        JPanel controls = Ui.clear(new GridLayout(2, 1, 0, 8));
+        controls.add(right);
+        controls.add(actions);
+
         trackButton.addActionListener(e -> {
             trackedNumber = trackField.getText().trim().toUpperCase();
             refresh();
         });
+        cancelButton.addActionListener(e -> {
+            int answer = JOptionPane.showConfirmDialog(gui,
+                    "Cancel your latest waiting booking?", "Cancel booking",
+                    JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+            if (answer == JOptionPane.YES_OPTION) {
+                gui.showMessage(controller.cancelMyBooking());
+            }
+        });
 
         card.add(left, BorderLayout.CENTER);
-        card.add(Ui.centered(right), BorderLayout.EAST);
+        card.add(Ui.centered(controls), BorderLayout.EAST);
         return card;
     }
 
@@ -115,6 +124,7 @@ public class QueueStatusPage extends Page {
         String shown = trackedNumber.isEmpty() ? booked : trackedNumber;
         numberLabel.setText(shown.isEmpty() ? "---" : shown);
         messageLabel.setText(describeQueue(shown));
+        cancelButton.setEnabled(controller.canCancelMyBooking());
 
         doneValue.setText(controller.getLastFinishedNumber());
         nowValue.setText(controller.getNowServingNumber());

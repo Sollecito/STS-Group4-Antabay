@@ -1,9 +1,4 @@
 
-
-
-
-
-
 public class SimulatedGateway implements SmsGateway {
 
     public boolean send(String phone, String message) {

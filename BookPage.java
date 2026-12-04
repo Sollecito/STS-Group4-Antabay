@@ -2,11 +2,6 @@ import javax.swing.*;
 import java.awt.*;
 
 
-
-
-
-
-
 public class BookPage extends Page {
 
     
@@ -79,7 +74,7 @@ public class BookPage extends Page {
         card.add(Box.createVerticalStrut(12));
 
         String[] tips = {
-            "You get an SMS when you are next in line (simulated in this demo).",
+            "When staff call next, simulation uses the displayed patient number; TextBee routes to the fixed demo contact.",
             "Slots are limited each day for every service.",
             "Use your queue number to check your status any time.",
             "You can cancel your queue number if you cannot come."
